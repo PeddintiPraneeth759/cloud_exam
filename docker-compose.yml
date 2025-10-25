@@ -1,0 +1,39 @@
+
+version: '3.8'
+services:
+  db:
+    image: mysql:8.0
+    container_name: mysql_db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: carrental
+    ports:
+      - "3306:3306"
+    networks:
+      - carrental-network
+
+  backend:
+    image: carrental-backend
+    container_name: carrental-backend
+    ports:
+      - "8086:8086"
+    depends_on:
+      - db
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://db:3306/carrental
+    networks:
+      - carrental-network
+
+  frontend:
+    image: carrental-frontend
+    container_name: carrental-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - carrental-network
+
+networks:
+  carrental-network:
+    driver: bridge
